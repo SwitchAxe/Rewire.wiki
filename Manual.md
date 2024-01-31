@@ -78,7 +78,7 @@ those. Please also note that the whitespace `' '` character also needs to explic
 marked as punctuation.  
 Strings are denoted with `"` (double quotes) on both sides of the string:  
 "ciao mondo" is a string, and inside this, no punctuation token gets lexed as such.  
-You won't get the tokens `"ciao`, ` ` and `mondo`.
+You won't get the tokens `"ciao`, ` ` and `mondo"`.
 The syntax for strings cannot be changed right now.
 
 In case it wasn't clear from the default file, you can define some
@@ -102,5 +102,38 @@ you didn't (probably) understand it fully, so here's a primer of all the Rewire 
    fails to match, `Seq` fails.
 - `Identifier` represents any alphanumeric (letters and numbers) word.
 - `String` represents `"strings"`.
-- `Number` represent base-10 numbers.
+- `Number` represents base-10 numbers.
 - `Boolean` matches the special strings `true` and `false`.
+
+You can mix and match each and every one of these types to make your own types. This is how Rewire works.  
+the `using` C++ keyword is used to do so: it lets you give aliases to types for "storing" them:
+```cpp
+using Operation = Seq<Number, Identifier, Number>;
+```
+We just made an `Operation` type we'll use later. This type matches a Number, an Identifier, and a Number, in sequence.  
+There's a problem with this though! `Identifier` matches any identifier, which probably won't do, so we must specify what we mean
+by operation. If we only want the 4 basic arithmetic operations of addition, subtraction, product and division we can do this:  
+```cpp
+using Operator = Either<Punctuation<'+'>, Punctuation<'-'>,
+                        Punctuation<'*'>, Punctuation<'/'>>;
+using Operation = Seq<Number, Operator, Number>;
+```
+Two special types that YOU CANNOT REMOVE are the `LineContinuation` and `LineEndToken` token types. These can be anything, but please don't remove them.
+- LineContinuation lets you add a newline without the string being split and sent to the lexer.
+- LineEndToken is used after the LineContinuation to split the lexer on "newlines" which can be anything you need them to be.
+
+there are types used to lex the input stream and auxillary types only used by other types. the former will be called throughout the tutorial and the code documentation "top-level types" to not cause confusion with the latter.  
+once you have defined your top-level types, possibly by using some auxillary type, you can decide to use them by editing (not removing) the `Forms` type
+near the very end of the `Lexer` namespace. In our case it will look sort of like this:  
+```cpp
+using Forms = Operation;
+```
+If instead you had more than one type, you would wrap it all in an `Either` clause:
+```cpp
+using Forms = Either<Operation, AnotherType, ...>;
+```
+
+Once you have all that set up, We can get to the Parser section just below the Lexer one.
+
+# Parser
+TODO
